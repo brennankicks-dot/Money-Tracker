@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weekly Money Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#84b4b8">
+<style>
+:root{--teal:#84b4b8;--olive:#5e6232;--deep:#3a3c1c;--lime:#d6fa8c;--cream:#f6f0e4;--tan:#eadfcc;--ink:#16160f;--muted:#76705f;--pink:#f19ab5;--blue:#4a5f9a;--orange:#d9703f}
+*{box-sizing:border-box}
+html{background:var(--teal)}
+body{margin:0;min-height:100vh;background:linear-gradient(#5b7b7d,var(--teal) 220px);color:var(--ink);font-family:"Avenir Next","Trebuchet MS",system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:520px;margin:0 auto;padding:18px 16px 28px}
+.card{background:var(--cream);border-radius:30px;padding:20px;margin-bottom:16px}
+.hero{background:linear-gradient(var(--deep),var(--olive));color:#fff}
+.logo{font-family:"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;font-weight:900;font-size:44px;letter-spacing:-1.5px;color:var(--lime);margin:0;line-height:1}
+.hero p{margin:6px 0 0;opacity:.85;font-size:15px}
+.nav{display:flex;align-items:center;gap:10px;margin:18px 0 14px}
+.nav button{width:44px;height:44px;border-radius:50%;border:0;background:var(--lime);color:var(--deep);font-size:20px;font-weight:700;cursor:pointer}
+.nav div{flex:1;text-align:center;font-weight:700}
+.nav small{display:block;font-weight:400;opacity:.75}
+.big{font-family:"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;font-weight:900;font-size:40px;color:var(--lime);letter-spacing:-1px}
+.big.neg{color:var(--pink)}
+.label{font-size:13px;opacity:.8}
+.two{display:flex;gap:10px;margin-top:14px}
+.two div{flex:1;background:rgba(255,255,255,.12);border-radius:20px;padding:12px 14px}
+.two b{display:block;font-size:20px;margin-top:2px}
+h2{font-size:22px;font-weight:900;margin:0 0 14px;letter-spacing:-.5px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.pill{border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:9px 16px;font:inherit;font-size:15px;cursor:pointer}
+.pill.on{background:var(--ink);color:#fff}
+input{width:100%;border:0;background:var(--tan);border-radius:18px;padding:14px 16px;font:inherit;font-size:16px;color:var(--ink);margin-bottom:10px}
+input::placeholder{color:var(--muted)}
+.row{display:flex;gap:10px}.row input{min-width:0}
+.go{width:100%;border:0;border-radius:999px;background:var(--lime);color:var(--deep);font:inherit;font-weight:800;letter-spacing:1px;padding:15px;font-size:15px;cursor:pointer;margin-top:4px}
+.tag{display:inline-block;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#fff}
+.cat{background:var(--tan);border-radius:20px;padding:12px 14px;margin-bottom:10px}
+.cat .t{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.bar{height:8px;background:rgba(0,0,0,.08);border-radius:8px;margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px}
+.item{display:flex;align-items:center;gap:10px;background:var(--tan);border-radius:20px;padding:12px 14px;margin-bottom:10px}
+.item .m{flex:1;min-width:0}
+.item small{display:block;color:var(--muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.amt{font-weight:800}
+.x{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;font-size:16px;cursor:pointer;color:var(--ink)}
+.tip{background:var(--lime);border-radius:24px;padding:16px 18px;font-weight:600}
+.tip small{display:block;font-weight:400;margin-top:2px}
+.empty{color:var(--muted);margin:0}
+.foot{text-align:center;color:#fff;font-size:13px}
+.foot button{border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:8px 14px;margin:8px 4px 0;font:inherit;font-size:13px;cursor:pointer}
+[hidden]{display:none!important}
+.view #addCard,.view .x,.view #wipe,.nokey #addCard{display:none}
+#setup p{margin:0 0 14px}
+</style>
+</head>
+<body>
+<main>
+  <div class="card hero">
+    <h1 class="logo">stash</h1>
+    <p>Your week in money.</p>
+    <div class="nav">
+      <button id="prev" aria-label="Previous week">‹</button>
+      <div><span id="range"></span><small id="sub"></small></div>
+      <button id="next" aria-label="Next week">›</button>
+    </div>
+    <div class="label">Left over this week</div>
+    <div class="big" id="tNet">$0.00</div>
+    <div class="two">
+      <div><span class="label">Earned</span><b id="tInc">$0.00</b></div>
+      <div><span class="label">Spent</span><b id="tExp">$0.00</b></div>
+    </div>
+  </div>
+
+  <div class="card" id="setup" hidden><h2>Welcome</h2><p>This sets up a private tracker that syncs live, so you can share a view-only link.</p><button class="go" id="start" type="button">START MY TRACKER</button></div>
+
+  <div class="card" id="addCard">
+    <h2>Add an entry</h2>
+    <div class="pills">
+      <button class="pill on" id="bExp" type="button">spent</button>
+      <button class="pill" id="bInc" type="button">earned</button>
+    </div>
+    <div class="pills" id="chips"></div>
+    <div class="row">
+      <input id="amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Amount">
+      <input id="date" type="date">
+    </div>
+    <input id="note" type="text" placeholder="Note (optional)">
+    <button class="go" id="add" type="button">ADD</button>
+  </div>
+
+  <div class="tip" id="tip"></div>
+  <div style="height:16px"></div>
+
+  <div class="card">
+    <h2>Where it went</h2>
+    <div id="cats"></div>
+  </div>
+
+  <div class="card">
+    <h2>This week</h2>
+    <div id="list"></div>
+  </div>
+
+  <div class="foot">
+    <span id="where">Saved in this browser only.</span><br>
+    <button id="share" type="button" hidden>Link for dad</button><button id="mine" type="button" hidden>My link</button><button id="csv" type="button">Download CSV</button><button id="wipe" type="button">Clear all data</button>
+  </div>
+</main>
+
+<script>
+// FIREBASE SETUP: replace null below with your Firebase config block ({ apiKey: ... }).
+// Leave it as null to run in simple local-only mode.
+var FIREBASE_CONFIG = {
+  databaseURL: "https://money-tracker-be999-default-rtdb.firebaseio.com",
+  projectId: "money-tracker-be999"
+};
+
+(function(){
+  var KEY="money-tracker-v1";
+  var EXP=["Groceries","Eating out","Transport","Bills","Shopping","Fun","Health","Other"];
+  var INC=["Paycheck","Side gig","Gift","Other"];
+  var COLORS=["#d9703f","#4a5f9a","#e0709a","#5e6232","#8a6bb5","#2f8f83","#c2962b","#76705f"];
+  var entries=[], type="exp", cat=EXP[0], weekStart=mondayOf(new Date()), armed=false;
+  var $=function(id){return document.getElementById(id)};
+
+  function load(){try{var r=localStorage.getItem(KEY);if(r)entries=JSON.parse(r)||[]}catch(e){entries=[]}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(entries))}catch(e){}}
+  function pad(n){return n<10?"0"+n:""+n}
+  function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+  function parse(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+  function mondayOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x}
+  function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+  function money(n){return(n<0?"-":"")+"$"+Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",")}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function fmt(d){return MON[d.getMonth()]+" "+d.getDate()}
+  function color(c){var i=EXP.indexOf(c);return i<0?"#2f7d4f":COLORS[i]}
+
+  function chips(){
+    var list=type==="exp"?EXP:INC;
+    $("chips").innerHTML=list.map(function(c){return'<button type="button" class="pill'+(c===cat?" on":"")+'" data-c="'+c+'">'+c+'</button>'}).join("");
+  }
+
+  function render(){
+    var s=iso(weekStart),e=iso(addDays(weekStart,6));
+    var wk=entries.filter(function(x){return x.date>=s&&x.date<=e}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id});
+    var inc=0,exp=0,by={};
+    wk.forEach(function(x){if(x.type==="inc")inc+=x.amount;else{exp+=x.amount;by[x.cat]=(by[x.cat]||0)+x.amount}});
+    $("range").textContent=fmt(weekStart)+" to "+fmt(addDays(weekStart,6));
+    var cur=iso(mondayOf(new Date()));
+    $("sub").textContent=s===cur?"This week":(s<cur?"Past week":"Coming up");
+    $("tInc").textContent=money(inc);$("tExp").textContent=money(exp);
+    var net=inc-exp;$("tNet").textContent=money(net);$("tNet").className="big"+(net<0?" neg":"");
+
+    var cs=Object.keys(by).sort(function(a,b){return by[b]-by[a]});
+    $("tip").innerHTML=cs.length?'Biggest spend: '+esc(cs[0])+' <small>'+money(by[cs[0]])+' of '+money(exp)+' this week</small>':'Nothing spent yet <small>Add an entry to get started</small>';
+    $("cats").innerHTML=cs.length?cs.map(function(c){
+      var p=exp?Math.round(by[c]/exp*100):0;
+      return'<div class="cat"><div class="t"><span class="tag" style="background:'+color(c)+'">'+esc(c)+'</span><span>'+money(by[c])+' · '+p+'%</span></div><div class="bar"><i style="width:'+p+'%;background:'+color(c)+'"></i></div></div>';
+    }).join(""):'<p class="empty">No spending logged this week.</p>';
+    $("list").innerHTML=wk.length?wk.map(function(x){
+      return'<div class="item"><div class="m"><span class="tag" style="background:'+(x.type==="inc"?"#2f7d4f":color(x.cat))+'">'+esc(x.cat)+'</span><small>'+fmt(parse(x.date))+(x.note?" · "+esc(x.note):"")+'</small></div><span class="amt">'+(x.type==="inc"?"+":"-")+money(x.amount)+'</span><button class="x" data-id="'+x.id+'" aria-label="Delete">×</button></div>';
+    }).join(""):'<p class="empty">Nothing yet.</p>';
+  }
+
+  function setType(t){type=t;cat=(t==="exp"?EXP:INC)[0];$("bExp").className="pill"+(t==="exp"?" on":"");$("bInc").className="pill"+(t==="inc"?" on":"");chips()}
+  $("bExp").onclick=function(){setType("exp")};
+  $("bInc").onclick=function(){setType("inc")};
+  $("chips").onclick=function(ev){var c=ev.target.getAttribute&&ev.target.getAttribute("data-c");if(c){cat=c;chips()}};
+  $("prev").onclick=function(){weekStart=addDays(weekStart,-7);render()};
+  $("next").onclick=function(){weekStart=addDays(weekStart,7);render()};
+
+  $("add").onclick=function(){
+    var a=parseFloat($("amt").value);
+    if(!(a>0)){$("amt").focus();return}
+    var d=$("date").value||iso(new Date());
+    put({id:Date.now(),type:type,amount:Math.round(a*100)/100,cat:cat,note:$("note").value.trim(),date:d});
+    $("amt").value="";$("note").value="";weekStart=mondayOf(parse(d));render();
+  };
+  $("list").onclick=function(ev){
+    var id=ev.target.getAttribute&&ev.target.getAttribute("data-id");if(!id)return;
+    del(id);
+  };
+  $("csv").onclick=function(){
+    var rows=["Date,Type,Category,Amount,Note"].concat(entries.slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(x){
+      return[x.date,x.type==="inc"?"Earned":"Spent",x.cat,x.amount,'"'+String(x.note).replace(/"/g,'""')+'"'].join(",")}));
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"}));a.download="money-tracker.csv";
+    document.body.appendChild(a);a.click();a.remove();
+  };
+  $("wipe").onclick=function(){
+    var b=$("wipe");
+    if(!armed){armed=true;b.textContent="Tap again to confirm";setTimeout(function(){armed=false;b.textContent="Clear all data"},3000);return}
+    clearAll();armed=false;b.textContent="Clear all data";
+  };
+
+  var db=null,fb=null,base="",viewOnly=false,ledger=null;
+  function put(x){if(FIREBASE_CONFIG&&!fb)return;if(fb){fb.set(fb.ref(db,base+"/"+x.id),x)}else{entries.push(x);save();render()}}
+  function del(id){if(fb){fb.remove(fb.ref(db,base+"/"+id))}else{entries=entries.filter(function(x){return String(x.id)!==id});save();render()}}
+  function clearAll(){if(fb){fb.set(fb.ref(db,base),null)}else{entries=[];save();render()}}
+  function params(){var o={};location.hash.slice(1).split("&").forEach(function(q){var kv=q.split("=");if(kv[0])o[kv[0]]=kv[1]});return o}
+  function link(v){return location.origin+location.pathname+"#k="+ledger+(v?"&view=1":"")}
+  function copy(t){try{navigator.clipboard.writeText(t).then(function(){alert("Link copied")},function(){prompt("Copy this link:",t)})}catch(e){prompt("Copy this link:",t)}}
+  function connect(key){
+    ledger=key;base="ledgers/"+key+"/entries";
+    $("where").textContent=viewOnly?"Viewing read-only.":"Synced live. Anyone with your link can see this.";
+    $("share").hidden=viewOnly;$("mine").hidden=viewOnly;$("setup").hidden=true;
+    document.body.className=viewOnly?"view":"";
+    Promise.all([import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js")]).then(function(m){
+      fb=m[1];db=fb.getDatabase(m[0].initializeApp(FIREBASE_CONFIG));
+      fb.onValue(fb.ref(db,base),function(s){var v=s.val()||{};entries=Object.keys(v).map(function(k){return v[k]});render()});
+    }).catch(function(){$("where").textContent="Could not connect. Check your Firebase setup."});
+  }
+  $("start").onclick=function(){var a=new Uint8Array(24),k="";crypto.getRandomValues(a);for(var i=0;i<a.length;i++)k+=(a[i]%36).toString(36);try{localStorage.setItem("ledger-key",k)}catch(e){}location.hash="k="+k;connect(k)};
+  $("share").onclick=function(){copy(link(true))};
+  $("mine").onclick=function(){copy(link(false))};
+
+  $("date").value=iso(new Date());
+  chips();
+  if(!FIREBASE_CONFIG){load();render()}
+  else{
+    var p=params(),key=p.k,mineKey=null;
+    viewOnly=p.view==="1";
+    try{mineKey=localStorage.getItem("ledger-key")}catch(e){}
+    if(key&&!viewOnly){try{localStorage.setItem("ledger-key",key)}catch(e){}}
+    key=key||mineKey;
+    render();
+    if(key)connect(key);
+    else{document.body.className="nokey";$("setup").hidden=false;$("where").textContent=""}
+  }
+})();
+</script>
+</body>
+</html>
